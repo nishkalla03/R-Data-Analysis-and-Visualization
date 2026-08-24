@@ -1,0 +1,268 @@
+#smartphones dataset
+smartphones <- read.csv("data/smartphones.csv",
+                        header = TRUE,
+                        stringsAsFactors = FALSE)
+smartphones
+
+str(smartphones)
+head(smartphones)
+tail(smartphones)
+
+summary(smartphones)
+
+na_count <- colSums(is.na(smartphones))
+print(na_count)
+
+str(smartphones)
+correlation_matrix <- cor(smartphones[, c(4,5,8)]) 
+print(correlation_matrix)
+
+freq_table_Brand<-table(smartphones$Brand)
+freq_table_Brand
+
+freq_table_Model<-table(smartphones$Model)
+freq_table_Model
+
+freq_table_RAM<-table(smartphones$RAM)
+freq_table_RAM
+
+freq_table_Storage<-table(smartphones$Storage)
+freq_table_Storage
+
+freq_table_Color<-table(smartphones$Color)
+freq_table_Color
+
+freq_table_Free<-table(smartphones$Free)
+freq_table_Free
+
+freq_table_FinalPrice<-table(smartphones$Final.Price)
+freq_table_FinalPrice
+
+#barplot
+sorted_table<- sort(freq_table_Brand,decreasing=TRUE)
+top_5_brand<- sorted_table[1:5]
+
+barplot(top_5_brand,xlab="Brand", col=c("green"),ylab="Total", 
+        main="Total Number of Smartphones by Brand") 
+
+#pie chart
+labels <- paste(names(freq_table_Free), freq_table_Free, sep = "\n")
+
+pie(freq_table_Free, 
+    labels = labels, 
+    col = c("blue", "orange"),  
+    main = "Distribution of Smartphones by Free Status")
+
+#histogram
+hist(
+  smartphones$Final.Price,
+  breaks = 20,                
+  main = "Distribution of Smartphone Final Prices",
+  xlab = "Final Price ($)",
+  col = "purple",
+)
+
+#topuniversities dataset
+topuniversities <- read.csv("data/topuniversities.csv",
+                        header = TRUE,
+                        stringsAsFactors = FALSE)
+topuniversities
+
+str(topuniversities)
+head(topuniversities)
+tail(topuniversities)
+
+summary(topuniversities)
+
+na_count <- colSums(is.na(topuniversities))
+print(na_count)
+
+str(topuniversities)
+correlation_matrix <- cor(topuniversities[, c(7,8,9)]) 
+print(correlation_matrix)
+
+# Frequency Table for Country
+freq_table_Country <- table(topuniversities$Country)
+freq_table_Country
+
+# Frequency Table for Overall Score
+freq_table_Score <- table(topuniversities$Overall.Score)
+freq_table_Score
+
+# Frequency Table for Citations per Paper
+freq_table_Citation <- table(topuniversities$Citations.per.Paper)
+freq_table_Citation
+
+# Frequency Table for City
+freq_table_City <- table(topuniversities$City)
+freq_table_City
+
+# Frequency Table for Rank Band (Group into categories: Top 50, 51-100, etc.)
+topuniversities$Rank_Category <- cut(topuniversities$Rank,
+                                     breaks = c(0, 50, 100, 200, 500, Inf),
+                                     labels = c("Top 50", "51-100", "101-200", "201-500", "501+"))
+freq_table_Rank_Category <- table(topuniversities$Rank_Category)
+freq_table_Rank_Category
+
+#barplot
+sorted_countries <- sort(freq_table_Country, decreasing = TRUE)
+top_5_countries <- sorted_countries[1:5]
+
+barplot(top_5_countries,
+        xlab = "Country",
+        ylab = "Total Universities",
+        col = "lightblue",
+        main = "Top 5 Countries by Number of Universities")
+
+#pie chart
+labels_rank <- paste(names(freq_table_Rank_Category), freq_table_Rank_Category, sep = "\n")
+
+pie(freq_table_Rank_Category,
+    labels = labels_rank,
+    col = rainbow(length(freq_table_Rank_Category)),
+    main = "Distribution of Universities by Rank Categories")
+
+#histogram
+hist(topuniversities$Citations.per.Paper,
+     breaks = 20,
+     main = "Distribution of Citations per Paper",
+     xlab = "Citations per Paper",
+     col = "pink")
+
+#worldeducation dataset
+world_education <- read.csv("data/world-education-data.csv ",
+                        header = TRUE,
+                        stringsAsFactors = FALSE)
+world_education
+
+str(world_education)
+head(world_education)
+tail(world_education)
+
+summary(world_education)
+
+na_count <- colSums(is.na(world_education))
+print(na_count)
+
+# Fill missing numeric values with the column mean
+for (col in names(world_education)) {
+  if (is.numeric(world_education[[col]])) {
+    world_education[[col]][is.na(world_education[[col]])] <- mean(world_education[[col]], na.rm = TRUE)
+  }
+}
+
+
+correlation_matrix <- cor(world_education[, c(4:11)], use = "complete.obs")
+print(correlation_matrix)
+
+# Frequency Table for Country
+freq_table_Country <- table(world_education$Country)
+freq_table_Country
+
+# Frequency Table for Year
+freq_table_Year <- table(world_education$year)
+freq_table_Year
+
+install.packages("dplyr")
+
+library(dplyr)
+
+# Get the latest year's data
+latest_data <- world_education %>%
+  group_by(country) %>%
+  filter(year == max(year))
+
+#barplot
+top_5_literacy <- latest_data %>%
+  arrange(desc(lit_rate_adult_pct)) %>%
+  head(5)
+
+barplot(top_5_literacy$lit_rate_adult_pct,
+        names.arg = top_5_literacy$country,
+        col = "lightgreen",
+        main = "Top 5 Countries by Adult Literacy Rate",
+        xlab = "Country",
+        ylab = "Literacy Rate (%)")
+
+#piechart
+# Group smaller completion rates into "Others"
+top_5_completion <- latest_data %>%
+  arrange(desc(pri_comp_rate_pct)) %>%
+  head(5)
+
+others_completion <- sum(latest_data$pri_comp_rate_pct) - sum(top_5_completion$pri_comp_rate_pct)
+
+labels_completion <- c(top_5_completion$country, "Others")
+values_completion <- c(top_5_completion$pri_comp_rate_pct, others_completion)
+
+pie(values_completion,
+    labels = labels_completion,
+    col = rainbow(length(labels_completion)),
+    main = "Primary School Completion Rates")
+
+#histogram
+hist(latest_data$gov_exp_pct_gdp,
+     breaks = 20,
+     main = "Distribution of Government Expenditure on Education",
+     xlab = "Expenditure (% of GDP)",
+     col = "skyblue")
+
+#to save in pdf file
+
+pdf(file = "Assignment_Plots.pdf")
+
+barplot(top_5_brand,xlab="Brand", col=c("green"),ylab="Total", 
+        main="Total Number of Smartphones by Brand") 
+
+pie(freq_table_Free, 
+    labels = labels, 
+    col = c("blue", "orange"),  
+    main = "Distribution of Smartphones by Free Status")
+
+hist(
+  smartphones$Final.Price,
+  breaks = 20,                
+  main = "Distribution of Smartphone Final Prices",
+  xlab = "Final Price ($)",
+  col = "purple",
+)
+
+
+barplot(top_5_countries,
+        xlab = "Country",
+        ylab = "Total Universities",
+        col = "lightblue",
+        main = "Top 5 Countries by Number of Universities")
+
+
+pie(freq_table_Rank_Category,
+    labels = labels_rank,
+    col = rainbow(length(freq_table_Rank_Category)),
+    main = "Distribution of Universities by Rank Categories")
+
+hist(topuniversities$Citations.per.Paper,
+     breaks = 20,
+     main = "Distribution of Citations per Paper",
+     xlab = "Citations per Paper",
+     col = "pink")
+
+barplot(top_5_literacy$lit_rate_adult_pct,
+        names.arg = top_5_literacy$country,
+        col = "lightgreen",
+        main = "Top 5 Countries by Adult Literacy Rate",
+        xlab = "Country",
+        ylab = "Literacy Rate (%)")
+
+
+pie(values_completion,
+    labels = labels_completion,
+    col = rainbow(length(labels_completion)),
+    main = "Primary School Completion Rates")
+
+hist(latest_data$gov_exp_pct_gdp,
+     breaks = 20,
+     main = "Distribution of Government Expenditure on Education",
+     xlab = "Expenditure (% of GDP)",
+     col = "skyblue")
+
+dev.off()
